@@ -90,14 +90,30 @@ void IRAM_ATTR readEncoder() {
 }
 
 // ---------------- FIRMWARE UPDATES ----------------
-// Checks this repository's releases for newer firmware. Not called yet:
-// before enabling it, replace setInsecure() with certificate validation,
-// so the device can't be served a tampered update.
+// Checks this repository's releases for newer firmware and installs it.
+// The connection is verified against the ESP32's built-in bundle of trusted
+// root certificates, so the device only accepts firmware from the real
+// GitHub servers. Not called yet: enable it once it has been tested on the
+// device (for example, from setup() after Wi-Fi connects).
+
+// Root certificate bundle compiled into the ESP32 Arduino core
+extern const uint8_t rootca_crt_bundle_start[] asm("_binary_x509_crt_bundle_start");
+#if ESP_ARDUINO_VERSION_MAJOR >= 3
+extern const uint8_t rootca_crt_bundle_end[] asm("_binary_x509_crt_bundle_end");
+#endif
+
+void useTrustedCertificates(WiFiClientSecure &client) {
+#if ESP_ARDUINO_VERSION_MAJOR >= 3
+  client.setCACertBundle(rootca_crt_bundle_start, rootca_crt_bundle_end - rootca_crt_bundle_start);
+#else
+  client.setCACertBundle(rootca_crt_bundle_start);
+#endif
+}
 
 void checkForUpdates() {
   Serial.println("\nChecking GitHub for firmware updates...");
   WiFiClientSecure client;
-  client.setInsecure();
+  useTrustedCertificates(client); // verify GitHub's certificate: no tampered updates
   HTTPClient http;
 
   String versionUrl = "https://raw.githubusercontent.com/superioroil4373/melodibox/main/version.txt";

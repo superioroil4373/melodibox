@@ -61,8 +61,8 @@ More about the project, with a video and architecture diagram: **[zerofriction.w
 **Next:**
 - The light strip: start-up, connected and ready states, and track progress
 - Setup from a phone, so Wi-Fi details don't need to be compiled in
-- Self-updating firmware from this repository's releases (the code is in place but not yet enabled; it needs certificate checks first)
-- Certificate validation on the HTTPS and Cast connections, which currently skip it
+- Self-updating firmware from this repository's releases (written, with certificate checks, but not enabled until it's been tested on the device)
+- Certificate checks on the Spotify connections, which currently skip them (the speaker's local Google Cast connection uses its own self-signed certificate, so that one can't be checked the same way)
 - Keeping the dial and button responsive while the speaker wakes up
 
 ## Security
