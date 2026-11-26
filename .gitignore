@@ -1,0 +1,6 @@
+secrets.h
+**/secrets.h
+.pio/
+build/
+.vscode/
+.DS_Store
